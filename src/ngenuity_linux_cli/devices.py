@@ -6,7 +6,7 @@ from ngenuity_linux_cli.buttons import Button
 from ngenuity_linux_cli.protocol import PollingRate
 
 VENDOR_ID = 0x03F0
-VENDOR_USAGE_PAGE = b"\x06\x00\xff"
+VENDOR_USAGE_PAGES = (b"\x06\x00\xff", b"\x06\x90\xff")
 HID_DEVICES = Path("/sys/bus/hid/devices")
 HID_ID_PARTS = 3
 
@@ -96,6 +96,7 @@ MODELS: tuple[Model, ...] = (
         "pulsefire-haste-2",
         "Pulsefire Haste 2",
         Category.MOUSE,
+        product_ids=(0x0B97,),
         polling_rates=RATES_8K,
         effects=NO_SPECTRUM,
     ),
@@ -205,7 +206,7 @@ def list_interfaces() -> list[Interface]:
             nodes = sorted((device / "hidraw").iterdir())
         except OSError:
             continue
-        if not descriptor.startswith(VENDOR_USAGE_PAGE) or not nodes:
+        if not descriptor.startswith(VENDOR_USAGE_PAGES) or not nodes:
             continue
         product_id = int(parts[2].split(".")[0], 16)
         interfaces.append(Interface(Path("/dev") / nodes[0].name, product_id, hid_name(device)))

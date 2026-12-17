@@ -108,7 +108,7 @@ Tested on the Pulsefire Haste 2 Wireless; the other mice are implemented but unt
 
 | Feature | State | What is needed |
 |---|---|---|
-| **Other mice** (Haste 2, 2 S, 2 Pro, 3, 3 Pro, 3 Wireless, Saga, Saga Pro) | Implemented from NGENUITY's configurations, untested; USB product IDs unknown | An owner running the tests below |
+| **Other mice** (Haste 2, 2 S, 2 Pro, 3, 3 Pro, 3 Wireless, Saga, Saga Pro) | Implemented from NGENUITY's configurations, largely untested; only the wired Haste 2 USB ID is registered | Owners running the tests below |
 | **Macros** (button action type "Macro") | Commands identified (`22 01`–`22 07`), data format not decoded | A USB capture of NGENUITY assigning a short macro to a button and saving |
 | **Text** (button types a text string) | Probably stored as a macro | Same capture as macros |
 | **Game Mode** (button action type) | Not investigated | A capture of NGENUITY assigning it |

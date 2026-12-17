@@ -5,7 +5,8 @@ ngenuity-linux-cli.
 
 The protocol column comes from the hub's protocol modules (see [protocols](../protocol/README.md)).
 "Universal (assumed)" means the device has no dedicated module, so it most likely uses the universal
-protocol; this has only been proven for the Pulsefire Haste 2 Wireless.
+protocol. It has been tested on the Pulsefire Haste 2 Wireless; a contributor also confirmed the
+device-information query on a wired Pulsefire Haste 2 with local changes.
 
 ## Mice
 

@@ -2,10 +2,14 @@
 
 | | |
 |---|---|
-| USB | product ID not known yet (please report it, see the README) |
-| Protocol | [universal](../protocol/universal.md) (assumed: same NGENUITY configuration interfaces as the Haste 2 Wireless) |
-| ngenuity-linux-cli status | **untested**, built from NGENUITY's decompiled configuration |
-| ngenuity name | `pulsefire-haste-2` (select it with `ngenuity -d pulsefire-haste-2 …` until the product ID is known) |
+| USB | wired `03f0:0b97`; vendor interface 2, usage page `0xff90` |
+| Protocol | [universal](../protocol/universal.md); device-information query confirmed by a contributor |
+| ngenuity-linux-cli status | **untested** beyond detection and status, built from NGENUITY's decompiled configuration |
+| ngenuity name | `pulsefire-haste-2` |
+
+A contributor reported successful detection and status using local changes to version 2.0.0
+([issue #2](https://github.com/PMarinov1994/ngenuity-linux-cli/issues/2)). Configuration commands
+and onboard saving still need hardware testing.
 
 ## Capabilities (from NGENUITY's configuration)
 
@@ -18,7 +22,7 @@
 
 | Command | Use | Status |
 |---|---|---|
-| `10 01` → `11 01` | device information | untested |
+| `10 01` → `11 01` | device information | confirmed by contributor with local changes |
 | `52 01` → `53 01` | connected / asleep (wireless models) | untested |
 | `50 02` → `51 02` | battery (wireless models) | untested |
 | `32 01` / `32 02` | DPI table and polling rate | untested |
