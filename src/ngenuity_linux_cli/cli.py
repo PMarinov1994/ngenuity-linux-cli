@@ -1,8 +1,10 @@
 import dataclasses
+import os
 import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from functools import partial
 
 import click
 
@@ -18,7 +20,7 @@ from ngenuity_linux_cli.buttons import (
 )
 from ngenuity_linux_cli.colors import Rgb
 from ngenuity_linux_cli.device import DeviceError, NoReplyError, Tracer, UniversalDevice
-from ngenuity_linux_cli.devices import MODELS, Effect, Model
+from ngenuity_linux_cli.devices import HASTE_2_S_RECEIVER, MODELS, Effect, Model
 from ngenuity_linux_cli.protocol import (
     ACK_COMMAND_OFFSET,
     ACK_REPORT,
@@ -330,6 +332,8 @@ def describe_event(event: Event) -> str:
             return "mouse woke up / connected"
         case LinkEvent():
             return "mouse asleep / disconnected"
+        case DpiStageEvent(stage=stage, dpi=None):
+            return f"DPI stage {stage + 1}: DPI unavailable"
         case DpiStageEvent(stage=stage, dpi=value):
             return f"DPI stage {stage + 1}: {value} DPI"
         case ButtonEvent(button=button, pressed=pressed):
@@ -848,6 +852,16 @@ def color(colour: Rgb, seconds: float | None) -> None:
     click.echo("Stopped, the mouse is back on its saved lighting effect.")
 
 
+def read_event_table(dongle: UniversalDevice) -> DpiTable | None:
+    try:
+        with UniversalDevice.open(dongle.path, dongle.trace) as reader:
+            if not os.path.sameopenfile(reader.fd, dongle.fd):
+                return None
+            return reader.dpi_table()
+    except (DeviceError, OSError, ValueError, IndexError):
+        return None
+
+
 @main.command()
 def watch() -> None:
     """Print mouse events as they happen until Ctrl+C is pressed.
@@ -855,6 +869,7 @@ def watch() -> None:
     Shows wake/sleep, DPI button presses with the new stage, and battery
     reports.
     """
+    use_table = selected_candidate().interface.product_id == HASTE_2_S_RECEIVER
     click.echo("Watching the mouse, press Ctrl+C to stop.")
     with open_dongle() as dongle:
         try:
@@ -862,7 +877,9 @@ def watch() -> None:
                 report = dongle.read(timeout=1.0)
                 if report is None:
                     continue
-                event = parse_event(report)
+                event = parse_event(
+                    report, read_dpi=partial(read_event_table, dongle) if use_table else None
+                )
                 if event is not None:
                     click.echo(f"{time.strftime('%H:%M:%S')}  {describe_event(event)}")
         except KeyboardInterrupt:
