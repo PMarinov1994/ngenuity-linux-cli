@@ -152,7 +152,7 @@ def selected_candidate() -> Candidate:
     if current.selected is not None:
         return current.selected
     try:
-        candidates = select_candidates(detect(packet_tracer()), current.device)
+        candidates = select_candidates(detect(packet_tracer(), current.device), current.device)
     except DeviceError as error:
         raise click.ClickException(str(error)) from error
     if not candidates:
