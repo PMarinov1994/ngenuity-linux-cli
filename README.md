@@ -6,7 +6,7 @@ that configures them from Linux.
 
 The first device, the **Pulsefire Haste 2 Wireless**, is fully supported and tested. The other
 mice NGENUITY supports share its protocol and are implemented from NGENUITY's decompiled code,
-but are **untested**: if you own one, see [Testing untested hardware](#testing-untested-hardware).
+but are **not fully tested**: if you own one, see [Testing untested hardware](#testing-untested-hardware).
 
 - Protocols: [docs/protocol](https://github.com/PMarinov1994/ngenuity-linux-cli/blob/master/docs/protocol/README.md), with the full
   [universal protocol](https://github.com/PMarinov1994/ngenuity-linux-cli/blob/master/docs/protocol/universal.md) specification
@@ -22,7 +22,7 @@ uv sync
 uv run ngenuity --help
 ```
 
-Your user needs access to the device's vendor HID interface. For the Pulsefire Haste 2 Wireless,
+Your user needs access to the device's vendor HID interface. For the Pulsefire Haste 2 Wireless or Haste 2 S receiver,
 install the udev rule from this folder:
 
 ```
@@ -82,7 +82,7 @@ Buttons: `left`, `right`, `middle`, `back`, `forward`, `dpi` (depending on the m
 
 ### Done
 
-Tested on the Pulsefire Haste 2 Wireless; the other mice are implemented but untested
+Fully tested on the Pulsefire Haste 2 Wireless and partially tested on the Haste 2 S receiver
 ([device list](https://github.com/PMarinov1994/ngenuity-linux-cli/blob/master/docs/devices/README.md)).
 
 - **Status:** battery level, charging state, voltage, temperature; connection / sleep state.
@@ -108,7 +108,7 @@ Tested on the Pulsefire Haste 2 Wireless; the other mice are implemented but unt
 
 | Feature | State | What is needed |
 |---|---|---|
-| **Other mice** (Haste 2, 2 S, 2 Pro, 3, 3 Pro, 3 Wireless, Saga, Saga Pro) | Implemented from NGENUITY's configurations, untested; USB product IDs unknown | An owner running the tests below |
+| **Other mice** (Haste 2, 2 S, 2 Pro, 3, 3 Pro, 3 Wireless, Saga, Saga Pro) | Implemented from NGENUITY's configurations, partially tested on the Haste 2 S receiver only | An owner running the tests below |
 | **Macros** (button action type "Macro") | Commands identified (`22 01`–`22 07`), data format not decoded | A USB capture of NGENUITY assigning a short macro to a button and saving |
 | **Text** (button types a text string) | Probably stored as a macro | Same capture as macros |
 | **Game Mode** (button action type) | Not investigated | A capture of NGENUITY assigning it |
@@ -198,7 +198,7 @@ does not accept. Only tags of the form `vX.Y.Z` count; other tags are ignored.
 | [docs/protocol/](https://github.com/PMarinov1994/ngenuity-linux-cli/blob/master/docs/protocol/README.md) | Protocol specifications |
 | [docs/devices/](https://github.com/PMarinov1994/ngenuity-linux-cli/blob/master/docs/devices/README.md) | Supported devices, one page per device |
 | `probe_readonly.py` | The read-only probe script used for the first tests |
-| `70-hyperx-pulsefire-haste2.rules` | udev rule that gives the logged-in user access to the Haste 2 Wireless dongle |
+| `70-hyperx-pulsefire-haste2.rules` | udev rule that gives the logged-in user access to the Haste 2 Wireless and Haste 2 S receivers |
 | `50-usbmon-wireshark.rules` | udev rule that lets the `wireshark` group capture USB traffic |
 | `captures/` | USB captures of NGENUITY, filtered to the device: `<device>_<number>_<what it records>.pcapng` |
 | `extracted/`, `decompiled/`, `ghidra_targets/`, `hyperx.*` | Extracted NGENUITY files, decompiled sources and the Ghidra project (not in version control) |

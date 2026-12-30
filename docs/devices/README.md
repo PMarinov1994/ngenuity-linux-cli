@@ -5,7 +5,7 @@ ngenuity-linux-cli.
 
 The protocol column comes from the hub's protocol modules (see [protocols](../protocol/README.md)).
 "Universal (assumed)" means the device has no dedicated module, so it most likely uses the universal
-protocol; this has only been proven for the Pulsefire Haste 2 Wireless.
+protocol; the Haste 2 Wireless and Haste 2 S receivers have confirmed universal commands.
 
 ## Mice
 
@@ -15,7 +15,7 @@ All mice use the [universal protocol](../protocol/universal.md).
 |---|---|---|---|
 | Pulsefire Haste 2 Wireless | **tested** | every command confirmed on the device | [notes](pulsefire-haste-2-wireless.md) |
 | Pulsefire Haste 2 | untested | polling up to 8 kHz | [notes](pulsefire-haste-2.md) |
-| Pulsefire Haste 2 S | untested | | [notes](pulsefire-haste-2-s.md) |
+| Pulsefire Haste 2 S | partially tested | 2.4 GHz receiver `03f0:0bb8` | [notes](pulsefire-haste-2-s.md) |
 | Pulsefire Haste 2 Pro | untested | polling up to 4 kHz; also an "Instant Pair" variant | [notes](pulsefire-haste-2-pro.md) |
 | Pulsefire Haste 3 | untested | no RGB; DPI 100–16000 in steps of 100 | [notes](pulsefire-haste-3.md) |
 | Pulsefire Haste 3 Pro | untested | no RGB; DPI up to 42000; polling up to 8 kHz | [notes](pulsefire-haste-3-pro.md) |

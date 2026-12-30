@@ -43,7 +43,7 @@ lsusb | grep -i -e hyperx -e 03f0 -e 0951
   not implement (case 3).
 
 Then check whether the device has a vendor HID interface (report descriptor starting with
-`06 00 ff`, usage page `0xFF00`), which is what `ngenuity` talks to:
+`06 00 ff`, usage page `0xFF00`, or `06 90 ff` for the Haste 2 S receiver), which is what `ngenuity` talks to:
 
 ```
 for d in /sys/bus/hid/devices/*:03F0:*; do
