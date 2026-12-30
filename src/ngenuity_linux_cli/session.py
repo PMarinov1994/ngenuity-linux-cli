@@ -35,8 +35,11 @@ def identify(interface: Interface, trace: Tracer | None) -> Candidate:
     return Candidate(interface, match_model(ids, Category.from_byte(info.category)), info)
 
 
-def detect(trace: Tracer | None) -> list[Candidate]:
-    return [identify(interface, trace) for interface in list_interfaces()]
+def detect(trace: Tracer | None, spec: str | None = None) -> list[Candidate]:
+    interfaces = list_interfaces()
+    if spec and spec.startswith("/dev/"):
+        interfaces = [item for item in interfaces if item.path == Path(spec)]
+    return [identify(interface, trace) for interface in interfaces]
 
 
 def select_candidates(candidates: list[Candidate], spec: str | None) -> list[Candidate]:

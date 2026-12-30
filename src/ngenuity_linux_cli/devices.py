@@ -7,6 +7,8 @@ from ngenuity_linux_cli.protocol import PollingRate
 
 VENDOR_ID = 0x03F0
 VENDOR_USAGE_PAGE = b"\x06\x00\xff"
+HASTE_2_S_RECEIVER = 0x0BB8
+HASTE_2_S_DESCRIPTOR_PREFIX = b"\x06\x90\xff\x0a\x00\xff"
 HID_DEVICES = Path("/sys/bus/hid/devices")
 HID_ID_PARTS = 3
 
@@ -99,7 +101,12 @@ MODELS: tuple[Model, ...] = (
         polling_rates=RATES_8K,
         effects=NO_SPECTRUM,
     ),
-    Model("pulsefire-haste-2-s", "Pulsefire Haste 2 S", Category.MOUSE),
+    Model(
+        "pulsefire-haste-2-s",
+        "Pulsefire Haste 2 S",
+        Category.MOUSE,
+        product_ids=(HASTE_2_S_RECEIVER,),
+    ),
     Model("pulsefire-haste-2-pro", "Pulsefire Haste 2 Pro", Category.MOUSE, polling_rates=RATES_4K),
     Model(
         "pulsefire-haste-3",
@@ -205,8 +212,11 @@ def list_interfaces() -> list[Interface]:
             nodes = sorted((device / "hidraw").iterdir())
         except OSError:
             continue
-        if not descriptor.startswith(VENDOR_USAGE_PAGE) or not nodes:
-            continue
         product_id = int(parts[2].split(".")[0], 16)
+        prefix = (
+            HASTE_2_S_DESCRIPTOR_PREFIX if product_id == HASTE_2_S_RECEIVER else VENDOR_USAGE_PAGE
+        )
+        if not descriptor.startswith(prefix) or not nodes:
+            continue
         interfaces.append(Interface(Path("/dev") / nodes[0].name, product_id, hid_name(device)))
     return interfaces

@@ -20,6 +20,7 @@ STAGE_SIZE = 5
 BRIGHTNESS_MAX = 100
 BRIGHTNESS_RAW_MAX = 0xFF
 MIN_EVENT_LENGTH = 3
+INPUT_EVENT_LENGTH = 5
 MAX_FRAMES = 255
 CATEGORY_OFFSET = 31
 PRODUCT_IDS_START = 37
@@ -162,6 +163,7 @@ class DpiTable:
     polling_rate: PollingRate
     active_stage: int
     stages: tuple[DpiStage, ...]
+    positions: tuple[int, ...] = ()
 
     def replace_stage(self, index: int, stage: DpiStage) -> "DpiTable":
         stages = list(self.stages)
@@ -216,7 +218,7 @@ class LinkEvent:
 @dataclass(frozen=True)
 class DpiStageEvent:
     stage: int
-    dpi: int
+    dpi: int | None
 
 
 @dataclass(frozen=True)
@@ -279,7 +281,7 @@ def parse_dpi_table(report: bytes) -> DpiTable:
         color = Rgb(report[offset + 2], report[offset + 3], report[offset + 4])
         stages.append(DpiStage(code_to_dpi(code), color))
     active = enabled.index(raw_active) if raw_active in enabled else 0
-    return DpiTable(PollingRate.from_code(report[2]), active, tuple(stages))
+    return DpiTable(PollingRate.from_code(report[2]), active, tuple(stages), tuple(enabled))
 
 
 def encode_sensor(settings: SensorSettings, slot: int = LIVE_SLOT) -> bytes:
@@ -463,11 +465,28 @@ _EVENT_PARSERS: dict[int, Callable[[bytes], Event]] = {
 }
 
 
-def parse_event(report: bytes) -> Event | None:
+def table_dpi_event(report: bytes, table: DpiTable | None) -> DpiStageEvent:
+    stage = report[2]
+    if table is not None:
+        positions = table.positions or tuple(range(len(table.stages)))
+        if stage in positions:
+            dpi = table.stages[positions.index(stage)].dpi
+            if dpi_to_code(dpi) & 0xFF == report[3] and DPI_MIN <= dpi <= DPI_MAX:
+                return DpiStageEvent(stage, dpi)
+    return DpiStageEvent(stage, None)
+
+
+def parse_event(
+    report: bytes, *, read_dpi: Callable[[], DpiTable | None] | None = None
+) -> Event | None:
     if len(report) < MIN_EVENT_LENGTH:
         return None
     if is_reply_for(report, Command.BATTERY):
         return BatteryEvent(parse_battery(report))
     if report[0] != EVENT_REPORT or report[1] not in _EVENT_PARSERS:
         return None
+    if report[1] in (EVENT_DPI_STAGE, EVENT_BUTTON) and len(report) < INPUT_EVENT_LENGTH:
+        return None
+    if report[1] == EVENT_DPI_STAGE and read_dpi is not None:
+        return table_dpi_event(report, read_dpi())
     return _EVENT_PARSERS[report[1]](report)
